@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noise-scale"
+version = "0.1.0"
+description = "Estimate the critical batch size of a PyTorch model from its gradient noise"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["torch>=2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest", "torchvision"]
+
+[tool.setuptools]
+py-modules = ["noise_scale"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
