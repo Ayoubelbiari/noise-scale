@@ -63,3 +63,39 @@ class NoiseScale:
         in noise. That means "average for longer or use a bigger batch".
         """
         return self.trace / self.grad_sq if self.grad_sq > 0 else float("nan")
+
+    def backward(self, model, loss_fn, x, y, n_chunks=8):
+        """Replacement for loss.backward() that also updates the estimate.
+
+        Splits the batch into n_chunks equal chunks (the small batches) and
+        leaves the full batch gradient in p.grad, so optimizer.step() can be
+        called as usual. loss_fn must average over the batch. Returns the mean loss.
+        """
+        n = len(x)
+        if n_chunks < 2 or n % n_chunks:
+            raise ValueError(f"can't split {n} examples into {n_chunks} equal chunks")
+
+        params = [p for p in model.parameters() if p.requires_grad]
+        total_loss = 0.0
+        small_sq = 0.0
+        sums = [0.0] * len(params)
+        for xb, yb in zip(x.chunk(n_chunks), y.chunk(n_chunks)):
+            for p in params:
+                p.grad = None
+            loss = loss_fn(model(xb), yb)
+            loss.backward()
+            total_loss += loss.item()
+            small_sq += grad_sq_norm(params)
+            sums = [s if p.grad is None else s + p.grad for s, p in zip(sums, params)]
+
+        for p, s in zip(params, sums):
+            # still a float if the parameter was never used
+            p.grad = None if isinstance(s, float) else s / n_chunks
+
+        self.update(small_sq / n_chunks, grad_sq_norm(params), n // n_chunks, n)
+        return total_loss / n_chunks
+
+
+def grad_sq_norm(params):
+    """Squared L2 norm of the gradients of params."""
+    return sum(p.grad.pow(2).sum().item() for p in params if p.grad is not None)
