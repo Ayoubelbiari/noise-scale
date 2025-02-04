@@ -65,5 +65,32 @@ def test_matches_per_example_covariance():
     assert ns.trace == pytest.approx(expected)
 
 
+def test_unused_parameter():
+    model = nn.Linear(4, 1)
+    model.unused = nn.Parameter(torch.ones(3))
+    x = torch.randn(8, 4)
+    NoiseScale().backward(model, nn.functional.mse_loss, x, torch.zeros(8, 1))
+    assert model.unused.grad is None
+    assert grad_sq_norm(model.parameters()) > 0
+
+
 def test_no_estimate_yet():
     assert math.isnan(NoiseScale().value)
+
+
+def test_bad_arguments():
+    model, x = nn.Linear(4, 1), torch.randn(10, 4)
+    with pytest.raises(ValueError):
+        NoiseScale(decay=1)
+    with pytest.raises(ValueError):
+        NoiseScale().update(1, 1, 8, 8)
+    with pytest.raises(ValueError):
+        NoiseScale().backward(model, nn.functional.mse_loss, x, x, n_chunks=3)
+
+
+def test_refuses_leftover_gradients():
+    model, x, y = nn.Linear(4, 1), torch.randn(8, 4), torch.zeros(8, 1)
+    ns = NoiseScale()
+    ns.backward(model, nn.functional.mse_loss, x, y)
+    with pytest.raises(RuntimeError):
+        ns.backward(model, nn.functional.mse_loss, x, y)

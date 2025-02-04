@@ -69,13 +69,17 @@ class NoiseScale:
 
         Splits the batch into n_chunks equal chunks (the small batches) and
         leaves the full batch gradient in p.grad, so optimizer.step() can be
-        called as usual. loss_fn must average over the batch. Returns the mean loss.
+        called as usual. loss_fn must average over the batch. Expects the
+        gradients to be zeroed beforehand. Returns the mean loss.
         """
         n = len(x)
         if n_chunks < 2 or n % n_chunks:
             raise ValueError(f"can't split {n} examples into {n_chunks} equal chunks")
 
         params = [p for p in model.parameters() if p.requires_grad]
+        if any(p.grad is not None and p.grad.any() for p in params):
+            raise RuntimeError("gradients are not zero, call optimizer.zero_grad() first")
+
         total_loss = 0.0
         small_sq = 0.0
         sums = [0.0] * len(params)
