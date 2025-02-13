@@ -69,5 +69,4 @@ class NoiseScale:
 
 
 def grad_sq_norm(params):
-    """Squared norm of the gradients."""
     return sum(p.grad.pow(2).sum().item() for p in params if p.grad is not None)

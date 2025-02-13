@@ -14,7 +14,6 @@ WORKERS = 4
 
 
 def steps_to_target(batch_size, lr, seed):
-    """Steps to reach the target loss, inf if never reached."""
     torch.set_num_threads(1)
     torch.manual_seed(seed)
     x, y = load_mnist()
@@ -36,7 +35,6 @@ def steps_to_target(batch_size, lr, seed):
 
 
 def fit(batch_sizes, steps):
-    """Fit steps = a + b / batch_size (relative least squares)."""
     b, s = torch.tensor(batch_sizes).double(), torch.tensor(steps).double()
     A = torch.stack([1 / s, 1 / (b * s)], dim=1)
     return torch.linalg.lstsq(A, torch.ones(len(s), 1).double()).solution.flatten().tolist()

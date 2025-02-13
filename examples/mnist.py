@@ -10,7 +10,6 @@ STEPS = 600
 
 
 def load_mnist():
-    """MNIST training images and labels."""
     data = datasets.MNIST("data", train=True, download=True)
     return data.data.unsqueeze(1), data.targets
 
@@ -29,7 +28,6 @@ def make_model():
 
 @torch.no_grad()
 def evaluate(model, x, y):
-    """Loss on the first 2000 training images."""
     return nn.functional.cross_entropy(model(prepare(x[:2000])), y[:2000]).item()
 
 
