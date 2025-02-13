@@ -11,10 +11,7 @@ requires-python = ">=3.9"
 dependencies = ["torch>=2.0"]
 
 [project.optional-dependencies]
-dev = ["pytest", "torchvision"]
+dev = ["torchvision"]
 
 [tool.setuptools]
 py-modules = ["noise_scale"]
-
-[tool.pytest.ini_options]
-pythonpath = ["."]

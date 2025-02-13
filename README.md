@@ -9,7 +9,7 @@ following [An Empirical Model of Large-Batch Training](https://arxiv.org/abs/181
 Small batches give noisy gradients, so doubling the batch size roughly halves
 the number of training steps. Past some point the gradient is already accurate
 and the extra examples are wasted. The paper calls the turning point the
-*critical batch size* and shows it can be predicted, to an order of magnitude, by
+critical batch size and shows it can be predicted, to an order of magnitude, by
 
     B_simple = tr(Σ) / |G|²
 
@@ -94,7 +94,3 @@ on MNIST.
   quite the one you would get from the full batch.
 - B_simple ignores the Hessian. The paper's B_noise takes it into account but is
   a lot more expensive, and is not implemented here.
-
-## Tests
-
-    pytest
