@@ -33,10 +33,6 @@ The batch size must be a multiple of `n_chunks` and the loss must be a mean.
 
 ## Results on MNIST
 
-    pip install -e ".[dev]"
-    python examples/mnist.py    # noise scale during one training run
-    python examples/sweep.py    # critical batch size by brute force, a few minutes
-
 Steps needed to reach a training loss of 0.2:
 
 | batch size | steps | examples |
